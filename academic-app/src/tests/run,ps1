@@ -1,0 +1,52 @@
+# Set the working directory to the script location
+$scriptPath = Split-Path -Parent $MyInvocation.MyCommand.Path
+Set-Location $scriptPath
+
+# Check if virtual environment exists
+if (-not (Test-Path "venv")) {
+    Write-Host "Creating virtual environment..."
+    python -m venv venv
+}
+
+# Activate virtual environment
+Write-Host "Activating virtual environment..."
+if ($PSVersionTable.PSVersion.Major -ge 6) {
+    & .\venv\Scripts\Activate.ps1
+} else {
+    .\venv\Scripts\Activate.ps1
+}
+
+# Create src and models directories if they don't exist
+$directories = @("src", "src\models")
+foreach ($dir in $directories) {
+    if (-not (Test-Path $dir)) {
+        Write-Host "Creating $dir directory..."
+        New-Item -ItemType Directory -Path $dir -Force
+    }
+}
+
+# Check if Python files exist, if not create them
+$files = @{
+    "src\main.py" = $true
+    "src\models\__init__.py" = $true
+    "src\models\student.py" = $true
+    "src\models\lecturer.py" = $true
+    "src\models\course.py" = $true
+}
+
+foreach ($file in $files.Keys) {
+    if (-not (Test-Path $file)) {
+        Write-Host "Creating $file..."
+        New-Item -ItemType File -Path $file -Force
+    }
+}
+
+# Run the application
+Write-Host "Running Academic Application..."
+python src\main.py
+
+# Deactivate virtual environment
+deactivate
+
+Write-Host "`nPress any key to exit..."
+$null = $Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown')
